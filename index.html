@@ -1,0 +1,769 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>데일리핏</title>
+  <style>
+    @import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css");
+
+    :root {
+      --bg: #F7F7F5;
+      --surface: #FFFFFF;
+      --primary: #2F3A2E;
+      --accent: #A8B5A2;
+      --muted: #D9DED6;
+
+      --run: #6B8E7F;
+      --pilates: #C3B7A2;
+      --stretch: #B8C6CC;
+      --other: #D1D1D1;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      --space-xs: 6px;
+      --space-sm: 10px;
+      --space-md: 16px;
+      --space-lg: 24px;
+
+      --font-sm: 13px;
+      --font-md: 15px;
+      --font-lg: 20px;
+
+      --transition: all 0.2s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--primary);
+      font-size: var(--font-md);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+
+    .container {
+      max-width: 420px;
+      margin: 0 auto;
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    header {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    header h1 {
+      font-size: 24px;
+      margin: 0;
+    }
+
+    header p {
+      margin: 0;
+      color: #5A6259;
+      font-size: var(--font-sm);
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: var(--space-md);
+      margin-bottom: var(--space-sm);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      transition: var(--transition);
+    }
+
+    .section-title {
+      margin: 0 0 var(--space-sm);
+      font-size: var(--font-lg);
+    }
+
+    .summary-grid {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .summary-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--font-sm);
+    }
+
+    .summary-item strong {
+      font-size: var(--font-md);
+    }
+
+    form {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    label {
+      display: grid;
+      gap: var(--space-xs);
+      font-size: var(--font-sm);
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: var(--space-sm);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--muted);
+      font-size: var(--font-md);
+      background: #fff;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      height: 44px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: var(--font-md);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .filters {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #fff;
+      display: inline-block;
+    }
+
+    .badge.run { background: var(--run); }
+    .badge.pilates { background: var(--pilates); color: #3B3328; }
+    .badge.stretch { background: var(--stretch); color: #2D3A40; }
+    .badge.other { background: var(--other); color: #3A3A3A; }
+
+    .record-card {
+      display: grid;
+      gap: var(--space-xs);
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .record-meta {
+      display: flex;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+      font-size: var(--font-sm);
+      color: #5A6259;
+    }
+
+    .record-actions {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn-text {
+      background: transparent;
+      border: none;
+      color: #5A6259;
+      font-size: var(--font-sm);
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .calendar {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .calendar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .calendar-title {
+      display: grid;
+      gap: 2px;
+      text-align: center;
+      font-size: var(--font-sm);
+    }
+
+    .calendar-title strong {
+      font-size: var(--font-md);
+    }
+
+    .calendar-week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-size: 12px;
+      color: #6A7268;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: var(--space-xs);
+    }
+
+    .calendar-day {
+      border: 1px solid var(--muted);
+      background: #fff;
+      border-radius: var(--radius-sm);
+      padding: 8px 0;
+      text-align: center;
+      font-size: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .calendar-day.is-outside {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .calendar-day.has-entry {
+      background: rgba(168, 181, 162, 0.3);
+      border-color: var(--accent);
+    }
+
+    .calendar-day.is-selected {
+      border-color: var(--primary);
+      background: rgba(47, 58, 46, 0.12);
+    }
+
+    .calendar-day.is-today::after {
+      content: "";
+      display: block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin: 4px auto 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #5A6259;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (min-width: 900px) {
+      .container {
+        max-width: 920px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+          "header header"
+          "records summary"
+          "records form"
+          "records filter";
+        align-items: start;
+      }
+
+      header {
+        grid-area: header;
+      }
+
+      .records-section {
+        grid-area: records;
+      }
+
+      .summary-section {
+        grid-area: summary;
+      }
+
+      .form-section {
+        grid-area: form;
+      }
+
+      .filter-section {
+        grid-area: filter;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>데일리핏</h1>
+      <p id="todayLabel">오늘</p>
+    </header>
+
+    <section class="card records-section">
+      <h2 class="section-title">Record List</h2>
+      <div class="calendar">
+        <div class="calendar-head">
+          <button type="button" class="btn-text" id="prevMonth">이전</button>
+          <div class="calendar-title">
+            <strong id="calendarTitle">-</strong>
+            <span id="selectedDateLabel">선택 없음</span>
+          </div>
+          <button type="button" class="btn-text" id="nextMonth">다음</button>
+        </div>
+        <div class="calendar-week">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <button type="button" class="btn-text" id="clearDate">선택 해제</button>
+      </div>
+
+      <button type="button" class="btn-primary" id="quickAdd">오늘 기록 추가</button>
+
+      <div id="records"></div>
+      <div id="emptyState" class="empty-state" style="display:none;">
+        <p>아직 기록이 없어요.
+오늘의 움직임을 남겨볼까요?</p>
+        <button type="button" class="btn-primary" id="emptyAction">기록 추가</button>
+      </div>
+    </section>
+
+    <section class="card summary-section">
+      <h2 class="section-title">Weekly Summary</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span>이번 주 운동 횟수</span>
+          <strong id="summaryCount">0회</strong>
+        </div>
+        <div class="summary-item">
+          <span>총 운동 시간</span>
+          <strong id="summaryMinutes">0분</strong>
+        </div>
+        <div class="summary-item">
+          <span>러닝 총 거리</span>
+          <strong id="summaryDistance">-</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card form-section" id="formSection">
+      <h2 class="section-title">Add Record</h2>
+      <form id="entryForm">
+        <label>
+          날짜
+          <input type="date" id="date" required />
+        </label>
+        <label>
+          운동 종류
+          <select id="type" required>
+            <option value="running">러닝</option>
+            <option value="pilates">필라테스</option>
+            <option value="stretching">스트레칭</option>
+            <option value="other">기타</option>
+          </select>
+        </label>
+        <label>
+          운동 시간 (분)
+          <input type="number" id="duration" min="1" max="300" required />
+        </label>
+        <label>
+          강도 (1 매우 쉬움 ~ 5 매우 어려움)
+          <select id="intensity" required>
+            <option value="1">1 · 매우 쉬움</option>
+            <option value="2">2 · 쉬움</option>
+            <option value="3">3 · 보통</option>
+            <option value="4">4 · 어려움</option>
+            <option value="5">5 · 매우 어려움</option>
+          </select>
+        </label>
+        <label id="runningField" style="display:none;">
+          러닝 거리 (km)
+          <input type="number" id="distance" min="0" step="0.1" placeholder="예: 5.2" />
+        </label>
+        <label id="otherField" style="display:none;">
+          기타 운동 이름
+          <input type="text" id="otherType" maxlength="30" placeholder="예: 요가" />
+        </label>
+        <label>
+          메모
+          <textarea id="memo" rows="2" maxlength="80" placeholder="한 줄 코멘트"></textarea>
+        </label>
+        <button type="submit" class="btn-primary">기록 저장</button>
+      </form>
+    </section>
+
+    <section class="card filter-section">
+      <h2 class="section-title">Filter</h2>
+      <div class="filters">
+        <label>
+          운동 종류
+          <select id="filterType">
+            <option value="all">전체</option>
+            <option value="running">러닝</option>
+            <option value="pilates">필라테스</option>
+            <option value="stretching">스트레칭</option>
+            <option value="other">기타</option>
+          </select>
+        </label>
+        <label>
+          기간
+          <select id="filterRange">
+            <option value="7">최근 7일</option>
+            <option value="30">최근 30일</option>
+            <option value="all">전체</option>
+          </select>
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const storageKey = "workoutDiaryEntries";
+    const intensityLabels = {
+      "1": "1 · 매우 쉬움",
+      "2": "2 · 쉬움",
+      "3": "3 · 보통",
+      "4": "4 · 어려움",
+      "5": "5 · 매우 어려움"
+    };
+    const typeLabels = {
+      running: "러닝",
+      pilates: "필라테스",
+      stretching: "스트레칭",
+      other: "기타"
+    };
+    const badgeClass = {
+      running: "run",
+      pilates: "pilates",
+      stretching: "stretch",
+      other: "other"
+    };
+
+    const today = new Date();
+    const todayValue = today.toISOString().split("T")[0];
+
+    const form = document.getElementById("entryForm");
+    const dateInput = document.getElementById("date");
+    const typeInput = document.getElementById("type");
+    const durationInput = document.getElementById("duration");
+    const intensityInput = document.getElementById("intensity");
+    const distanceInput = document.getElementById("distance");
+    const memoInput = document.getElementById("memo");
+    const runningField = document.getElementById("runningField");
+    const otherField = document.getElementById("otherField");
+    const otherTypeInput = document.getElementById("otherType");
+
+    const filterType = document.getElementById("filterType");
+    const filterRange = document.getElementById("filterRange");
+
+    const summaryCount = document.getElementById("summaryCount");
+    const summaryMinutes = document.getElementById("summaryMinutes");
+    const summaryDistance = document.getElementById("summaryDistance");
+
+    const recordsContainer = document.getElementById("records");
+    const emptyState = document.getElementById("emptyState");
+    const emptyAction = document.getElementById("emptyAction");
+    const quickAdd = document.getElementById("quickAdd");
+
+    const calendarTitle = document.getElementById("calendarTitle");
+    const selectedDateLabel = document.getElementById("selectedDateLabel");
+    const calendarGrid = document.getElementById("calendarGrid");
+    const prevMonthBtn = document.getElementById("prevMonth");
+    const nextMonthBtn = document.getElementById("nextMonth");
+    const clearDateBtn = document.getElementById("clearDate");
+
+    const todayLabel = document.getElementById("todayLabel");
+    todayLabel.textContent = today.toLocaleDateString("ko-KR", {
+      month: "long",
+      day: "numeric",
+      weekday: "short"
+    });
+
+    dateInput.value = todayValue;
+    let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    let selectedDate = null;
+
+    const getEntries = () => {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        return [];
+      }
+    };
+
+    const saveEntries = (entries) => {
+      localStorage.setItem(storageKey, JSON.stringify(entries));
+    };
+
+    const daysAgo = (days) => {
+      const anchor = new Date();
+      anchor.setHours(0, 0, 0, 0);
+      anchor.setDate(anchor.getDate() - (days - 1));
+      return anchor;
+    };
+
+    const withinDays = (dateValue, days) => {
+      const start = daysAgo(days);
+      const entryDate = new Date(`${dateValue}T00:00`);
+      return entryDate >= start;
+    };
+
+    const formatDateValue = (dateObj) => {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const day = String(dateObj.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    };
+
+    const renderSummary = (entries) => {
+      const recentEntries = entries.filter((entry) => withinDays(entry.date, 7));
+      const totalCount = recentEntries.length;
+      const totalMinutes = recentEntries.reduce((sum, entry) => sum + Number(entry.duration || 0), 0);
+      const runningDistance = recentEntries
+        .filter((entry) => entry.type === "running" && entry.distance)
+        .reduce((sum, entry) => sum + Number(entry.distance), 0);
+
+      summaryCount.textContent = `${totalCount}회`;
+      summaryMinutes.textContent = `${totalMinutes}분`;
+      summaryDistance.textContent = runningDistance > 0 ? `${runningDistance.toFixed(1)}km` : "-";
+    };
+
+    const renderCalendar = (entries) => {
+      const year = currentMonth.getFullYear();
+      const month = currentMonth.getMonth();
+      calendarTitle.textContent = `${year}년 ${month + 1}월`;
+      selectedDateLabel.textContent = selectedDate ? selectedDate : "선택 없음";
+
+      const entryDates = new Set(entries.map((entry) => entry.date));
+      calendarGrid.innerHTML = "";
+
+      const firstDay = new Date(year, month, 1);
+      const startWeekday = firstDay.getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+
+      for (let i = 0; i < totalCells; i += 1) {
+        const dayNumber = i - startWeekday + 1;
+        if (dayNumber < 1 || dayNumber > daysInMonth) {
+          const blank = document.createElement("div");
+          blank.className = "calendar-day is-outside";
+          calendarGrid.append(blank);
+          continue;
+        }
+
+        const dayDate = new Date(year, month, dayNumber);
+        const dateValue = formatDateValue(dayDate);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "calendar-day";
+        button.textContent = dayNumber;
+
+        if (entryDates.has(dateValue)) {
+          button.classList.add("has-entry");
+        }
+        if (dateValue === todayValue) {
+          button.classList.add("is-today");
+        }
+        if (selectedDate === dateValue) {
+          button.classList.add("is-selected");
+        }
+
+        button.addEventListener("click", () => {
+          selectedDate = selectedDate === dateValue ? null : dateValue;
+          renderEntries();
+        });
+
+        calendarGrid.append(button);
+      }
+    };
+
+    const applyFilters = (entries) => {
+      let filtered = [...entries];
+      if (filterType.value !== "all") {
+        filtered = filtered.filter((entry) => entry.type === filterType.value);
+      }
+      if (selectedDate) {
+        return filtered.filter((entry) => entry.date === selectedDate);
+      }
+      if (filterRange.value !== "all") {
+        const days = Number(filterRange.value);
+        filtered = filtered.filter((entry) => withinDays(entry.date, days));
+      }
+      return filtered;
+    };
+
+    const renderEntries = () => {
+      const entries = getEntries();
+      renderSummary(entries);
+      renderCalendar(entries);
+
+      const visibleEntries = applyFilters(entries).sort((a, b) => {
+        const dateDiff = new Date(b.date) - new Date(a.date);
+        return dateDiff !== 0 ? dateDiff : b.createdAt - a.createdAt;
+      });
+
+      recordsContainer.innerHTML = "";
+      if (visibleEntries.length === 0) {
+        emptyState.style.display = "grid";
+        return;
+      }
+
+      emptyState.style.display = "none";
+      visibleEntries.forEach((entry) => {
+        const card = document.createElement("div");
+        card.className = "record-card card";
+
+        const top = document.createElement("div");
+        top.className = "record-top";
+
+        const date = document.createElement("strong");
+        date.textContent = entry.date;
+
+        const badge = document.createElement("span");
+        badge.className = `badge ${badgeClass[entry.type] || "other"}`;
+        const otherLabel = entry.otherType ? ` · ${entry.otherType}` : "";
+        badge.textContent = `${typeLabels[entry.type] || "기타"}${otherLabel}`;
+
+        const actions = document.createElement("div");
+        actions.className = "record-actions";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-text";
+        delBtn.textContent = "삭제";
+        delBtn.addEventListener("click", () => handleDelete(entry.id));
+
+        actions.append(delBtn);
+        top.append(date, badge, actions);
+
+        const meta = document.createElement("div");
+        meta.className = "record-meta";
+        meta.append(
+          createMeta(`${entry.duration}분`),
+          createMeta(intensityLabels[entry.intensity] || entry.intensity)
+        );
+
+        if (entry.type === "running" && entry.distance) {
+          meta.append(createMeta(`${Number(entry.distance).toFixed(1)}km`));
+        }
+
+        card.append(top, meta);
+
+        if (entry.memo) {
+          const memo = document.createElement("div");
+          memo.textContent = `“${entry.memo}”`;
+          memo.style.fontSize = "13px";
+          memo.style.color = "#5A6259";
+          card.append(memo);
+        }
+
+        recordsContainer.append(card);
+      });
+    };
+
+    const createMeta = (text) => {
+      const span = document.createElement("span");
+      span.textContent = text;
+      return span;
+    };
+
+    const handleDelete = (id) => {
+      if (!confirm("이 기록을 삭제할까요?")) {
+        return;
+      }
+      const entries = getEntries().filter((entry) => entry.id !== id);
+      saveEntries(entries);
+      renderEntries();
+    };
+
+    const resetTypeFields = () => {
+      const isRunning = typeInput.value === "running";
+      const isOther = typeInput.value === "other";
+      runningField.style.display = isRunning ? "grid" : "none";
+      otherField.style.display = isOther ? "grid" : "none";
+      if (!isRunning) {
+        distanceInput.value = "";
+      }
+      if (!isOther) {
+        otherTypeInput.value = "";
+      }
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const entry = {
+        id: crypto.randomUUID(),
+        date: dateInput.value,
+        type: typeInput.value,
+        duration: Number(durationInput.value),
+        intensity: intensityInput.value,
+        distance: distanceInput.value ? Number(distanceInput.value) : null,
+        otherType: otherTypeInput.value.trim(),
+        memo: memoInput.value.trim(),
+        createdAt: Date.now()
+      };
+
+      const entries = getEntries();
+      entries.push(entry);
+      saveEntries(entries);
+
+      form.reset();
+      dateInput.value = todayValue;
+      intensityInput.value = "3";
+      resetTypeFields();
+      renderEntries();
+    });
+
+    typeInput.addEventListener("change", resetTypeFields);
+    filterType.addEventListener("change", renderEntries);
+    filterRange.addEventListener("change", renderEntries);
+    prevMonthBtn.addEventListener("click", () => {
+      currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
+      renderEntries();
+    });
+    nextMonthBtn.addEventListener("click", () => {
+      currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
+      renderEntries();
+    });
+    clearDateBtn.addEventListener("click", () => {
+      selectedDate = null;
+      renderEntries();
+    });
+    emptyAction.addEventListener("click", () => {
+      document.getElementById("formSection").scrollIntoView({ behavior: "smooth" });
+      dateInput.focus();
+    });
+    quickAdd.addEventListener("click", () => {
+      document.getElementById("formSection").scrollIntoView({ behavior: "smooth" });
+      dateInput.value = todayValue;
+      dateInput.focus();
+    });
+
+    resetTypeFields();
+    renderEntries();
+  </script>
+</body>
+</html>
